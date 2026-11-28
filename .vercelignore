@@ -1,5 +1,8 @@
 tests/
 benchmarks/
-output/
 data/generate_data.py
 build_vercel.py
+pages/
+core/
+app.py
+main.py

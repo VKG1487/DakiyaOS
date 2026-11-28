@@ -65,6 +65,16 @@ class TestSortingAlgorithms(unittest.TestCase):
         self.assertEqual(len(ms.sort([self.sample_parcels[0]], key_fn)), 1)
         self.assertEqual(len(qs.sort([self.sample_parcels[0]], key_fn)), 1)
 
+    def test_quicksort_large_duplicate_keys(self):
+        """Verifies 3-way QuickSort handles many duplicate priority keys without recursion error."""
+        qs = QuickSort()
+        key_fn = get_sort_key_fn("priority")
+        many_dupes = [
+            Parcel(f"D-{i}", "LOC-A", "High", 2.0, 1.0, 2.0, 10.0) for i in range(1200)
+        ]
+        sorted_dupes = qs.sort(many_dupes, key_fn)
+        self.assertEqual(len(sorted_dupes), 1200)
+
 
 if __name__ == "__main__":
     unittest.main()

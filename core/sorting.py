@@ -91,10 +91,16 @@ class QuickSort:
         return arr
 
     def _quick_sort(self, arr: List[Parcel], low: int, high: int, key_fn: Callable[[Parcel], Any]):
-        if low < high:
-            pivot_idx = self._partition(arr, low, high, key_fn)
-            self._quick_sort(arr, low, pivot_idx - 1, key_fn)
-            self._quick_sort(arr, pivot_idx + 1, high, key_fn)
+        # Tail-call optimization on the larger partition with 3-way Dutch National Flag
+        # partitioning prevents O(N^2) recursion overflow on duplicate priority keys.
+        while low < high:
+            lt, gt = self._partition_3way(arr, low, high, key_fn)
+            if lt - low < high - gt:
+                self._quick_sort(arr, low, lt - 1, key_fn)
+                low = gt + 1
+            else:
+                self._quick_sort(arr, gt + 1, high, key_fn)
+                high = lt - 1
 
     def _median_of_three(self, arr: List[Parcel], low: int, high: int, key_fn: Callable[[Parcel], Any]) -> int:
         mid = (low + high) // 2
@@ -111,21 +117,27 @@ class QuickSort:
         else:
             return high
 
-    def _partition(self, arr: List[Parcel], low: int, high: int, key_fn: Callable[[Parcel], Any]) -> int:
+    def _partition_3way(self, arr: List[Parcel], low: int, high: int, key_fn: Callable[[Parcel], Any]) -> Tuple[int, int]:
         pivot_idx = self._median_of_three(arr, low, high, key_fn)
-        # Move pivot to end
-        arr[pivot_idx], arr[high] = arr[high], arr[pivot_idx]
-        pivot_val = key_fn(arr[high])
+        arr[low], arr[pivot_idx] = arr[pivot_idx], arr[low]
+        pivot_val = key_fn(arr[low])
 
-        i = low - 1
-        for j in range(low, high):
+        lt = low
+        gt = high
+        i = low + 1
+        while i <= gt:
+            curr_val = key_fn(arr[i])
             self.comparisons += 1
-            if key_fn(arr[j]) <= pivot_val:
+            if curr_val < pivot_val:
+                arr[lt], arr[i] = arr[i], arr[lt]
+                lt += 1
                 i += 1
-                arr[i], arr[j] = arr[j], arr[i]
-
-        arr[i + 1], arr[high] = arr[high], arr[i + 1]
-        return i + 1
+            elif curr_val > pivot_val:
+                arr[i], arr[gt] = arr[gt], arr[i]
+                gt -= 1
+            else:
+                i += 1
+        return lt, gt
 
 
 def compare_sorting_algorithms(

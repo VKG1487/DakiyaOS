@@ -27,10 +27,19 @@ class Parcel:
     value: float           # Delivery utility score / revenue value (points or $)
     description: str = ""
 
+    def __post_init__(self):
+        norm = str(self.priority).strip().title()
+        if norm in PRIORITY_WEIGHTS:
+            self.priority = norm
+        self.deadline_hours = max(0.0, float(self.deadline_hours))
+        self.weight = max(0.0, float(self.weight))
+        self.volume = max(0.0, float(self.volume))
+        self.value = float(self.value)
+
     @property
     def priority_level(self) -> int:
         """Numerical priority level (1 to 4)."""
-        return PRIORITY_WEIGHTS.get(self.priority, 1)
+        return PRIORITY_WEIGHTS.get(str(self.priority).strip().title(), 1)
 
     @property
     def composite_score(self) -> float:

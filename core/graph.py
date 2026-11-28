@@ -30,6 +30,8 @@ class RoadGraph:
 
     def add_edge(self, source: str, destination: str, distance: float, bidirectional: bool = True):
         """Adds a weighted road edge between two nodes."""
+        if distance < 0:
+            raise ValueError(f"Road edge distance must be non-negative, got {distance}.")
         if source not in self.adj:
             self.adj[source] = []
         if destination not in self.adj:
@@ -58,11 +60,12 @@ class RoadGraph:
         - distances: Mapping of node_id -> shortest path distance from source_id
         - predecessors: Mapping of node_id -> predecessor node on the shortest path
         """
-        if source_id not in self.adj:
+        if source_id not in self.adj and source_id not in self.nodes:
             raise ValueError(f"Source node '{source_id}' does not exist in graph.")
 
-        distances: Dict[str, float] = {node_id: float('inf') for node_id in self.nodes}
-        predecessors: Dict[str, Optional[str]] = {node_id: None for node_id in self.nodes}
+        all_node_ids = set(self.nodes.keys()) | set(self.adj.keys())
+        distances: Dict[str, float] = {node_id: float('inf') for node_id in all_node_ids}
+        predecessors: Dict[str, Optional[str]] = {node_id: None for node_id in all_node_ids}
 
         distances[source_id] = 0.0
 
@@ -81,7 +84,7 @@ class RoadGraph:
             # Relaxation step
             for neighbor, weight in self.adj.get(u, []):
                 new_dist = current_dist + weight
-                if new_dist < distances[neighbor]:
+                if new_dist < distances.get(neighbor, float('inf')):
                     distances[neighbor] = new_dist
                     predecessors[neighbor] = u
                     heapq.heappush(pq, (new_dist, neighbor))

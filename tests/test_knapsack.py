@@ -69,6 +69,23 @@ class TestKnapsackDP(unittest.TestCase):
         # Fractional value must be >= 0/1 integer value
         self.assertGreaterEqual(frac_res["upper_bound_value"], dp_res.total_value)
 
+    def test_zero_capacity_and_fractional_precision(self):
+        """Verify zero capacity returns empty and decimal weights respect exact limits."""
+        parcels = [
+            Parcel("F1", "LOC-A", "high", 2.0, weight=2.4, volume=4.0, value=30.0),
+            Parcel("F2", "LOC-B", "CRITICAL", 1.0, weight=2.6, volume=4.0, value=50.0),
+            Parcel("F3", "LOC-C", "Low", 6.0, weight=3.0, volume=50.0, value=10.0),
+        ]
+        zero_res = solve_01_knapsack_dp(parcels, weight_capacity=0.0, value_mode="monetary")
+        self.assertEqual(zero_res.selected_parcels, [])
+        self.assertEqual(len(zero_res.unselected_parcels), 3)
+
+        # Both F1 (2.4) + F2 (2.6) = 5.0 kg fit with auto 0.1kg scale, F3 pruned by volume cap 10L
+        fit_res = solve_01_knapsack_dp(parcels, weight_capacity=5.0, volume_capacity=10.0, value_mode="monetary")
+        self.assertLessEqual(fit_res.total_weight, 5.0)
+        self.assertLessEqual(fit_res.total_volume, 10.0)
+        self.assertEqual({p.id for p in fit_res.selected_parcels}, {"F1", "F2"})
+
 
 if __name__ == "__main__":
     unittest.main()

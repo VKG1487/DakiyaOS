@@ -40,23 +40,67 @@ class RouteOptimizer:
         if depot_id not in self.graph.nodes and self.graph.nodes:
             depot_id = list(self.graph.nodes.keys())[0]
 
-        # Identify unique delivery destinations among selected parcels that exist in graph
-        destination_nodes = sorted(list(set(p.destination_id for p in selected_parcels if p.destination_id in self.graph.nodes)))
+        if depot_id not in self.graph.nodes:
+            return [], 0.0, [], {
+                "nn_distance_km": 0.0,
+                "final_distance_km": 0.0,
+                "distance_saved_km": 0.0,
+                "improvement_pct": 0.0,
+                "nn_runtime_ms": 0.0,
+                "two_opt_runtime_ms": 0.0,
+                "two_opt_iterations": 0,
+                "total_routing_ms": 0.0,
+                "unreachable_nodes": [],
+            }
 
-        # Remove depot if it was accidentally listed as a destination
-        destination_nodes = [node for node in destination_nodes if node != depot_id]
+        # Identify unique delivery destinations among selected parcels that exist in graph
+        destination_nodes = sorted(list(set(
+            p.destination_id for p in selected_parcels
+            if p.destination_id in self.graph.nodes and p.destination_id != depot_id
+        )))
 
         if not destination_nodes:
-            # Nothing to deliver
-            return [depot_id], 0.0, [], {"runtime_ms": 0.0, "nn_distance": 0.0, "opt2_distance": 0.0}
+            elapsed = round((time.perf_counter() - t0) * 1000, 4)
+            return [depot_id], 0.0, [], {
+                "nn_distance_km": 0.0,
+                "final_distance_km": 0.0,
+                "distance_saved_km": 0.0,
+                "improvement_pct": 0.0,
+                "nn_runtime_ms": 0.0,
+                "two_opt_runtime_ms": 0.0,
+                "two_opt_iterations": 0,
+                "total_routing_ms": elapsed,
+                "unreachable_nodes": [],
+            }
 
-        # All nodes involved in TSP: Depot + all unique destinations
+        # Compute all-pairs distances via Dijkstra and filter any disconnected nodes safely
         required_nodes = [depot_id] + destination_nodes
         dist_matrix, path_matrix = self.graph.compute_all_pairs_matrix(required_nodes)
 
+        reachable_destinations = [
+            node for node in destination_nodes
+            if dist_matrix[depot_id].get(node, float('inf')) < float('inf')
+            and dist_matrix[node].get(depot_id, float('inf')) < float('inf')
+        ]
+        unreachable_nodes = [node for node in destination_nodes if node not in reachable_destinations]
+
+        if not reachable_destinations:
+            elapsed = round((time.perf_counter() - t0) * 1000, 4)
+            return [depot_id], 0.0, [], {
+                "nn_distance_km": 0.0,
+                "final_distance_km": 0.0,
+                "distance_saved_km": 0.0,
+                "improvement_pct": 0.0,
+                "nn_runtime_ms": 0.0,
+                "two_opt_runtime_ms": 0.0,
+                "two_opt_iterations": 0,
+                "total_routing_ms": elapsed,
+                "unreachable_nodes": unreachable_nodes,
+            }
+
         # 1. Nearest Neighbor Heuristic
         t_nn_start = time.perf_counter()
-        nn_tour = self._nearest_neighbor(depot_id, destination_nodes, dist_matrix)
+        nn_tour = self._nearest_neighbor(depot_id, reachable_destinations, dist_matrix)
         nn_distance = self._calculate_tour_distance(nn_tour, dist_matrix)
         t_nn = (time.perf_counter() - t_nn_start) * 1000
 
@@ -66,7 +110,7 @@ class RouteOptimizer:
         opt2_iterations = 0
         t_2opt = 0.0
 
-        if use_2opt and len(destination_nodes) >= 3:
+        if use_2opt and len(reachable_destinations) >= 3:
             t_opt_start = time.perf_counter()
             final_tour, opt2_distance, opt2_iterations = self._two_opt(nn_tour, dist_matrix)
             t_2opt = (time.perf_counter() - t_opt_start) * 1000
@@ -106,7 +150,8 @@ class RouteOptimizer:
             "nn_runtime_ms": round(t_nn, 4),
             "two_opt_runtime_ms": round(t_2opt, 4),
             "two_opt_iterations": opt2_iterations,
-            "total_routing_ms": round(total_runtime_ms, 4)
+            "total_routing_ms": round(total_runtime_ms, 4),
+            "unreachable_nodes": unreachable_nodes,
         }
 
         return final_tour, opt2_distance, detailed_legs, stats
@@ -142,13 +187,13 @@ class RouteOptimizer:
     ) -> Tuple[List[str], float, int]:
         """
         2-Opt heuristic to iteratively untangle crossed paths.
-        Systematically inverts sub-sequences when it yields a shorter overall cycle.
+        Systematically inverts sub-sequences when total closed cycle length strictly improves
+        (safe for both undirected and asymmetric directed road graphs).
         """
         best_tour = list(tour)
-        best_dist = self._calculate_tour_distance(best_tour, dist_matrix)
+        best_dist = self._raw_tour_distance(best_tour, dist_matrix)
         improved = True
         iterations = 0
-
         n = len(best_tour)
 
         while improved and iterations < max_iterations:
@@ -157,18 +202,12 @@ class RouteOptimizer:
 
             for i in range(1, n - 2):
                 for j in range(i + 1, n - 1):
-                    # Current edges: (i-1 -> i) and (j -> j+1)
-                    # Candidate edges: (i-1 -> j) and (i -> j+1)
-                    u1, v1 = best_tour[i - 1], best_tour[i]
-                    u2, v2 = best_tour[j], best_tour[j + 1]
+                    candidate = best_tour[:i] + list(reversed(best_tour[i:j + 1])) + best_tour[j + 1:]
+                    cand_dist = self._raw_tour_distance(candidate, dist_matrix)
 
-                    curr_cost = dist_matrix[u1][v1] + dist_matrix[u2][v2]
-                    new_cost = dist_matrix[u1][u2] + dist_matrix[v1][v2]
-
-                    if new_cost < curr_cost - 1e-4:
-                        # Reverse tour segment from i to j
-                        best_tour[i:j + 1] = reversed(best_tour[i:j + 1])
-                        best_dist = self._calculate_tour_distance(best_tour, dist_matrix)
+                    if cand_dist < best_dist - 1e-4:
+                        best_tour = candidate
+                        best_dist = cand_dist
                         improved = True
                         break
                 if improved:
@@ -176,14 +215,22 @@ class RouteOptimizer:
 
         return best_tour, round(best_dist, 2), iterations
 
+    def _raw_tour_distance(
+        self,
+        tour: List[str],
+        dist_matrix: Dict[str, Dict[str, float]]
+    ) -> float:
+        """Calculates unrounded total closed tour distance for exact comparisons."""
+        tot = 0.0
+        for i in range(len(tour) - 1):
+            tot += dist_matrix[tour[i]][tour[i + 1]]
+        return tot
+
     def _calculate_tour_distance(
         self,
         tour: List[str],
         dist_matrix: Dict[str, Dict[str, float]]
     ) -> float:
-        """Calculates total closed tour distance."""
-        tot = 0.0
-        for i in range(len(tour) - 1):
-            tot += dist_matrix[tour[i]][tour[i + 1]]
-        return round(tot, 2)
+        """Calculates total closed tour distance rounded to 2 decimal places."""
+        return round(self._raw_tour_distance(tour, dist_matrix), 2)
 

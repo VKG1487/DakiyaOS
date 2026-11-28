@@ -32,7 +32,7 @@ def print_phase_badge(phase: str, title: str):
 
 
 def run_full_demonstration(scenario_path: str = "data/small_dataset.json", capacity: float = 15.0):
-    print_header("INTELLIGENT COURIER PLANNING SYSTEM - CAPSTONE DEMONSTRATION")
+    print_header("DAKIYAOS - INTELLIGENT COURIER PLANNING SYSTEM DEMONSTRATION")
     print("Algorithmic Framework: Sorting + Dynamic Programming + Dijkstra + TSP Approximation")
     print(f"Execution Target: {scenario_path} | Van Weight Capacity: {capacity} kg")
 
@@ -72,7 +72,7 @@ def run_full_demonstration(scenario_path: str = "data/small_dataset.json", capac
         parcels=sorted_parcels,
         weight_capacity=capacity,
         value_mode="composite",
-        scale_factor=1.0
+        scale_factor=None
     )
 
     print(f"  * Vehicle Payload Capacity:   {capacity:.1f} kg")

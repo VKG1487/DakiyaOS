@@ -5,11 +5,9 @@ Unifies Phase 1, Phase 2, Phase 3, Phase 4, and Phase 5 into an end-to-end workf
 
 import json
 import time
-from typing import Dict, List, Any, Optional, Tuple
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
+from typing import Dict, List, Any, Optional
 
-from core.models import Parcel, DeliveryPoint, RoadEdge, DeliveryTrip
+from core.models import Parcel
 from core.sorting import compare_sorting_algorithms
 from core.knapsack import solve_01_knapsack_dp, solve_fractional_knapsack_greedy, KnapsackResult
 from core.graph import RoadGraph
@@ -31,7 +29,8 @@ class PipelineExecutionReport:
         routing_stats: Dict[str, Any],
         graph: RoadGraph,
         depot_id: str,
-        total_pipeline_time_ms: float
+        total_pipeline_time_ms: float,
+        missing_destinations: Optional[List[str]] = None
     ):
         self.parcels = parcels
         self.sorted_parcels = sorted_parcels
@@ -45,10 +44,12 @@ class PipelineExecutionReport:
         self.graph = graph
         self.depot_id = depot_id
         self.total_pipeline_time_ms = round(total_pipeline_time_ms, 3)
+        self.missing_destinations = missing_destinations or []
 
     def get_summary_dict(self) -> Dict[str, Any]:
         """Provides a clean dictionary summary for JSON export or console presentation."""
         return {
+            "brand": "DakiyaOS",
             "total_parcels_evaluated": len(self.parcels),
             "parcels_selected_for_trip": len(self.knapsack_result.selected_parcels),
             "parcels_deferred": len(self.knapsack_result.unselected_parcels),
@@ -60,9 +61,11 @@ class PipelineExecutionReport:
             "volume_utilization_pct": self.knapsack_result.volume_utilization_pct,
             "total_trip_utility_value": self.knapsack_result.total_value,
             "fractional_upper_bound": self.fractional_result.get("upper_bound_value", 0.0),
-            "tour_stops_count": len(self.tour_sequence),
+            "tour_stops_count": max(0, len(self.tour_sequence) - 1),
             "total_route_distance_km": self.total_route_distance,
             "estimated_driving_mins": round((self.total_route_distance / 35.0) * 60.0 + len(self.knapsack_result.selected_parcels) * 4.0, 1),
+            "missing_destinations": self.missing_destinations,
+            "unreachable_nodes": self.routing_stats.get("unreachable_nodes", []),
             "runtimes_ms": {
                 "sorting": self.sorting_stats.get("mergesort", {}).get("time_ms", 0.0),
                 "knapsack_dp": self.knapsack_result.execution_time_ms,
@@ -73,7 +76,7 @@ class PipelineExecutionReport:
 
 
 class CourierPlanningEngine:
-    """High-level facade orchestrating all phases of the Courier Planning System."""
+    """High-level facade orchestrating all phases of the DakiyaOS Courier Planning System."""
     def __init__(self):
         self.parcels: List[Parcel] = []
         self.graph: RoadGraph = RoadGraph()
@@ -105,10 +108,10 @@ class CourierPlanningEngine:
         sort_criterion: str = "composite",
         use_2opt: bool = True,
         value_mode: str = "composite",
-        scale_factor: float = 1.0
+        scale_factor: Optional[float] = None
     ) -> PipelineExecutionReport:
         """
-        Executes the full pipeline:
+        Executes the full DakiyaOS pipeline:
         1. Prioritize and sort parcels using MergeSort/QuickSort.
         2. Select optimal subset using 0/1 Knapsack DP.
         3. Solve TSP on customer graph using Dijkstra + Nearest Neighbor + 2-Opt.
@@ -119,7 +122,12 @@ class CourierPlanningEngine:
         # Step 1: Sorting
         sorted_parcels, sorting_stats = compare_sorting_algorithms(self.parcels, criterion=sort_criterion)
 
-        # Step 2: Knapsack Dynamic Programming
+        # Track unknown destinations outside the loaded road graph
+        missing_destinations = sorted(list(set(
+            p.destination_id for p in sorted_parcels if p.destination_id not in self.graph.nodes
+        )))
+
+        # Step 2: Knapsack Dynamic Programming (smart auto-precision for decimal weights)
         knapsack_res = solve_01_knapsack_dp(
             parcels=sorted_parcels,
             weight_capacity=weight_capacity,
@@ -157,26 +165,24 @@ class CourierPlanningEngine:
             routing_stats=routing_stats,
             graph=self.graph,
             depot_id=self.depot_id,
-            total_pipeline_time_ms=total_time_ms
+            total_pipeline_time_ms=total_time_ms,
+            missing_destinations=missing_destinations
         )
 
     def plot_route_map(
         self,
         report: PipelineExecutionReport,
         output_file: Optional[str] = None
-    ) -> plt.Figure:
+    ):
         """
         Generates an elegant, classic-styled visualization of the customer road network
         and the optimized delivery route.
-        Adheres to non-radiant, human-engineered design principles:
-        - Muted parchment/slate background
-        - Oxford blue tour lines with subtle arrows
-        - Classic dark green depot square, muted burgundy delivery stops
-        - Clean serif typography and subtle grid lines
         """
-        # Use classic styling
+        import matplotlib.pyplot as plt
+        import matplotlib.patches as patches
+
         plt.style.use('default')
-        fig, ax = plt.subplots(figsize=(10, 8), facecolor='#FDFDFC')
+        fig, ax = plt.subplots(figsize=(10, 7.6), facecolor='#FDFDFC')
         ax.set_facecolor('#F8F9FA')
 
         # 1. Plot all road network edges in subtle light slate
@@ -241,11 +247,12 @@ class CourierPlanningEngine:
                     )
 
         ax.set_title(
-            f"Courier Delivery Route Network\nTotal Distance: {report.total_route_distance:.2f} km | Stops: {len(tour)-1} | Parcels Delivered: {len(report.knapsack_result.selected_parcels)}",
+            f"DakiyaOS Delivery Route Network\nTotal Distance: {report.total_route_distance:.2f} km | Stops: {max(0, len(tour)-1)} | Parcels Delivered: {len(report.knapsack_result.selected_parcels)}",
             fontsize=12, fontweight='bold', color='#1E293B', pad=15, fontfamily='serif'
         )
         ax.set_xlabel("East-West Coordinate (km)", fontsize=9, color='#475569', fontfamily='serif')
         ax.set_ylabel("North-South Coordinate (km)", fontsize=9, color='#475569', fontfamily='serif')
+        ax.margins(0.14)
         ax.grid(True, linestyle=':', alpha=0.6, color='#E2E8F0')
 
         # Classic custom legend
@@ -254,7 +261,7 @@ class CourierPlanningEngine:
         unvisited_patch = patches.Patch(color='#94A3B8', label='Unvisited Point')
         route_patch = patches.Patch(color='#1E3A8A', label='Optimized Delivery Route')
         ax.legend(handles=[depot_patch, dest_patch, unvisited_patch, route_patch],
-                  loc='upper right', frameon=True, facecolor='#FFFFFF', edgecolor='#CBD5E1', fontsize=8)
+                  loc='best', frameon=True, facecolor='#FFFFFF', edgecolor='#CBD5E1', fontsize=8)
 
         plt.tight_layout()
 

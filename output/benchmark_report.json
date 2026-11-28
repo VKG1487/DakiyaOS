@@ -10,31 +10,31 @@
       1000
     ],
     "mergesort_times_ms": [
-      0.0905,
-      0.246,
-      0.671,
-      1.2483,
-      4.4331,
-      9.9919,
-      20.9587
+      0.1075,
+      0.2825,
+      0.656,
+      1.6315,
+      4.8361,
+      11.238,
+      28.3976
     ],
     "quicksort_times_ms": [
-      0.0679,
-      0.1494,
-      0.3535,
-      1.2591,
-      2.6254,
-      9.1612,
-      14.1893
+      0.0784,
+      0.2093,
+      0.471,
+      1.338,
+      3.3739,
+      7.5843,
+      17.1686
     ],
     "timsort_times_ms": [
-      0.0146,
-      0.0276,
-      0.0549,
-      0.1835,
-      0.2684,
-      0.7601,
-      1.4422
+      0.0167,
+      0.0343,
+      0.0679,
+      0.1455,
+      0.3366,
+      0.7079,
+      1.3926
     ],
     "mergesort_comparisons": [
       24,
@@ -46,13 +46,13 @@
       8704
     ],
     "quicksort_comparisons": [
-      33,
-      107,
-      262,
-      652,
-      2091,
-      4675,
-      10426
+      32,
+      116,
+      266,
+      636,
+      2122,
+      4588,
+      10233
     ]
   },
   "knapsack_dp": {
@@ -67,13 +67,13 @@
     ],
     "capacity_kg": 50.0,
     "runtimes_ms": [
-      0.2635,
-      0.4074,
-      0.9504,
-      1.4264,
-      2.1405,
-      3.4881,
-      3.8458
+      0.2557,
+      0.4042,
+      0.8335,
+      1.3109,
+      1.9536,
+      2.9916,
+      3.6866
     ],
     "cell_evaluations": [
       306,
@@ -95,12 +95,12 @@
       80
     ],
     "runtimes_ms": [
-      0.038,
-      0.035,
-      0.0656,
-      0.1731,
-      0.2884,
-      0.8417
+      0.0355,
+      0.0441,
+      0.1336,
+      0.3873,
+      0.6909,
+      1.8493
     ]
   },
   "tsp_routing": {
@@ -114,22 +114,22 @@
       25
     ],
     "nn_times_ms": [
-      0.0408,
-      0.0234,
-      0.0245,
-      0.0726,
-      0.0744,
-      0.1025,
-      0.1429
+      0.0401,
+      0.0217,
+      0.0247,
+      0.0447,
+      0.0853,
+      0.1407,
+      0.1758
     ],
     "two_opt_times_ms": [
-      0.0144,
-      0.0152,
-      0.0359,
-      0.0935,
-      0.2034,
-      0.4567,
-      0.4997
+      0.037,
+      0.0458,
+      0.1034,
+      0.3954,
+      1.7837,
+      4.5929,
+      4.7357
     ],
     "nn_distances_km": [
       80.35,
@@ -152,6 +152,7 @@
   },
   "scenarios": [
     {
+      "brand": "DakiyaOS",
       "total_parcels_evaluated": 8,
       "parcels_selected_for_trip": 5,
       "parcels_deferred": 3,
@@ -163,60 +164,68 @@
       "volume_utilization_pct": 0.0,
       "total_trip_utility_value": 159.44,
       "fractional_upper_bound": 164.66,
-      "tour_stops_count": 5,
+      "tour_stops_count": 4,
       "total_route_distance_km": 21.7,
       "estimated_driving_mins": 57.2,
+      "missing_destinations": [],
+      "unreachable_nodes": [],
       "runtimes_ms": {
-        "sorting": 0.0559,
-        "knapsack_dp": 0.137,
-        "tsp_routing": 0.1019,
-        "total_pipeline": 0.447
+        "sorting": 0.0673,
+        "knapsack_dp": 0.1756,
+        "tsp_routing": 0.1547,
+        "total_pipeline": 0.605
       },
       "scenario_name": "Small (8 parcels, 5 nodes)"
     },
     {
+      "brand": "DakiyaOS",
       "total_parcels_evaluated": 25,
-      "parcels_selected_for_trip": 13,
-      "parcels_deferred": 12,
-      "total_cargo_weight_kg": 42.6,
+      "parcels_selected_for_trip": 12,
+      "parcels_deferred": 13,
+      "total_cargo_weight_kg": 39.8,
       "weight_capacity_kg": 40.0,
-      "weight_utilization_pct": 106.5,
-      "total_cargo_volume_l": 101.0,
+      "weight_utilization_pct": 99.5,
+      "total_cargo_volume_l": 87.1,
       "volume_capacity_l": 0.0,
       "volume_utilization_pct": 0.0,
-      "total_trip_utility_value": 500.04,
+      "total_trip_utility_value": 484.99,
       "fractional_upper_bound": 488.28,
-      "tour_stops_count": 11,
-      "total_route_distance_km": 70.4,
-      "estimated_driving_mins": 172.7,
+      "tour_stops_count": 8,
+      "total_route_distance_km": 54.4,
+      "estimated_driving_mins": 141.3,
+      "missing_destinations": [],
+      "unreachable_nodes": [],
       "runtimes_ms": {
-        "sorting": 0.2243,
-        "knapsack_dp": 0.7588,
-        "tsp_routing": 0.465,
-        "total_pipeline": 1.773
+        "sorting": 0.3879,
+        "knapsack_dp": 6.4905,
+        "tsp_routing": 0.5724,
+        "total_pipeline": 7.989
       },
       "scenario_name": "Medium (25 parcels, 12 nodes)"
     },
     {
+      "brand": "DakiyaOS",
       "total_parcels_evaluated": 100,
       "parcels_selected_for_trip": 29,
       "parcels_deferred": 71,
-      "total_cargo_weight_kg": 82.5,
+      "total_cargo_weight_kg": 79.9,
       "weight_capacity_kg": 80.0,
-      "weight_utilization_pct": 103.1,
-      "total_cargo_volume_l": 194.7,
+      "weight_utilization_pct": 99.9,
+      "total_cargo_volume_l": 185.6,
       "volume_capacity_l": 0.0,
       "volume_utilization_pct": 0.0,
-      "total_trip_utility_value": 1389.17,
+      "total_trip_utility_value": 1366.4,
       "fractional_upper_bound": 1370.88,
-      "tour_stops_count": 23,
-      "total_route_distance_km": 149.1,
-      "estimated_driving_mins": 371.6,
+      "tour_stops_count": 22,
+      "total_route_distance_km": 142.8,
+      "estimated_driving_mins": 360.8,
+      "missing_destinations": [],
+      "unreachable_nodes": [],
       "runtimes_ms": {
-        "sorting": 1.5241,
-        "knapsack_dp": 6.2146,
-        "tsp_routing": 3.9883,
-        "total_pipeline": 13.106
+        "sorting": 1.9759,
+        "knapsack_dp": 63.6505,
+        "tsp_routing": 10.4269,
+        "total_pipeline": 77.981
       },
       "scenario_name": "Large (100 parcels, 35 nodes)"
     }

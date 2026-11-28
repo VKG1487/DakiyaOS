@@ -8,12 +8,24 @@
     {
       "src": "assets/**",
       "use": "@vercel/static"
+    },
+    {
+      "src": "output/*.png",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "data/parcels_sample.csv",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
     {
       "src": "/assets/(.*)",
       "dest": "/assets/$1"
+    },
+    {
+      "src": "/output/(.*)",
+      "dest": "/output/$1"
     },
     {
       "src": "/(.*)",

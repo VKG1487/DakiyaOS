@@ -1,4 +1,4 @@
-# Intelligent Courier Route & Packing Planning System
+# DakiyaOS — Intelligent Courier Route & Packing Planning System
 ### Design and Analysis of Algorithms (DAA) Capstone Project
 
 ---
@@ -188,8 +188,8 @@ DAA CAPSTONE/
 
 ## Cloud Deployment (Vercel & Streamlit Cloud)
 
-### Option 1: Vercel Deployment (Pre-Configured with Stlite / WebAssembly)
-The repository is fully configured with `vercel.json` and a self-contained `index.html` powered by Stlite (Pyodide WebAssembly Streamlit). It runs serverlessly with zero backend infrastructure needed:
+### Option 1: Vercel Deployment (Instant Zero-Download Static Edge Build)
+The repository is configured with `vercel.json` and a zero-dependency `index.html` compiled via `build_vercel.py`. It executes all DAA algorithms natively with **zero Pyodide/package downloads**, loading in under 0.5 seconds on Vercel's free tier:
 1. Go to [vercel.com](https://vercel.com/) and sign in with GitHub.
 2. Click **"Add New..."** &rarr; **"Project"**.
 3. Select and import the repository: **`VKG1487/DAA_CAPSTONE_SEM3`**.

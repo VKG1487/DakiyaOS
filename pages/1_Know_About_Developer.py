@@ -1,11 +1,10 @@
 """
-Streamlit Multi-Page Entrypoint: Know About Developer
+Streamlit Multi-Page Entrypoint: Know About Developer | DakiyaOS
 """
 import os
 import sys
 import base64
 
-# Ensure root directory is in sys.path
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
@@ -13,24 +12,21 @@ if ROOT_DIR not in sys.path:
 import streamlit as st
 from core.developer_view import render_know_about_developer_page
 
-st.set_page_config(
-    page_title="Know About Developer | Vibhash Kumar Giri",
-    page_icon="👨‍💻",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-
-# Render Developer Page Content
-render_know_about_developer_page()
-
-
-# =============================================================================
-# GLOBAL APPLICATION FOOTER: DEVELOPER PROFILE ON FOOTER
-# =============================================================================
 try:
     from core.dev_img_data import DEV_PHOTO_B64
 except ImportError:
     DEV_PHOTO_B64 = ""
+
+page_icon = "assets/dakiya_favicon.png" if os.path.exists("assets/dakiya_favicon.png") else "📦"
+
+st.set_page_config(
+    page_title="DakiyaOS | Know About Developer",
+    page_icon=page_icon,
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+render_know_about_developer_page()
 
 
 def get_footer_image_b64(path: str) -> str:
@@ -42,8 +38,14 @@ def get_footer_image_b64(path: str) -> str:
             pass
     return DEV_PHOTO_B64
 
+
 _dev_b64 = get_footer_image_b64("assets/developer.jpg")
-_img_markup = f'<img src="data:image/jpeg;base64,{_dev_b64}" style="width: 64px; height: 64px; border-radius: 50%; border: 2.5px solid #1B365D; object-fit: cover; box-shadow: 0 1px 4px rgba(0,0,0,0.08);" alt="Vibhash Kumar Giri" />' if _dev_b64 else ''
+_img_markup = (
+    f'<img src="data:image/jpeg;base64,{_dev_b64}" '
+    'style="width: 64px; height: 64px; border-radius: 50%; border: 2.5px solid #1B365D; object-fit: cover; box-shadow: 0 1px 4px rgba(0,0,0,0.08);" '
+    'alt="Vibhash Kumar Giri" />'
+    if _dev_b64 else ""
+)
 
 st.markdown(f"""
 <div style="margin-top: 55px; padding: 22px 28px; background-color: #F8F9FA; border: 1px solid #CBD5E1; border-top: 3px solid #1B365D; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
@@ -69,7 +71,7 @@ st.markdown(f"""
             </div>
         </div>
         <div style="text-align: right; font-size: 12px; color: #718096; line-height: 1.55;">
-            <div style="font-weight: 700; color: #1B365D;">Design and Analysis of Algorithms (DAA) Capstone Project</div>
+            <div style="font-weight: 700; color: #1B365D;">DakiyaOS &bull; DAA Capstone Project</div>
             <div>Department of Computer Science & Engineering</div>
         </div>
     </div>
