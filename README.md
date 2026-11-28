@@ -192,14 +192,14 @@ DAA CAPSTONE/
 The repository is configured with `vercel.json` and a zero-dependency `index.html` compiled via `build_vercel.py`. It executes all DAA algorithms natively with **zero Pyodide/package downloads**, loading in under 0.5 seconds on Vercel's free tier:
 1. Go to [vercel.com](https://vercel.com/) and sign in with GitHub.
 2. Click **"Add New..."** &rarr; **"Project"**.
-3. Select and import the repository: **`VKG1487/DAA_CAPSTONE_SEM3`**.
-4. Leave all build settings at default (`Framework: Other`, `Root Directory: ./`).
-5. Click **Deploy**. Vercel will host the live web application on your free `*.vercel.app` domain!
+3. Select and import the repository: **`VKG1487/DakiyaOS`**.
+4. Leave all build settings at default (`Framework: Other`, `Root Directory: ./`) and set Project Name to **`dakiyaos`**.
+5. Click **Deploy**. Vercel will host the live web application at `https://dakiyaos.vercel.app`!
 
 ### Option 2: Streamlit Community Cloud (Native Python Runtime)
 1. Go to [share.streamlit.io](https://share.streamlit.io/) and log in with your GitHub account.
 2. Click **"New app"**.
-3. Repository: `VKG1487/DAA_CAPSTONE_SEM3` &bull; Branch: `main` &bull; Main file: `app.py`.
+3. Repository: `VKG1487/DakiyaOS` &bull; Branch: `main` &bull; Main file: `app.py`.
 4. Click **Deploy!**
 
 ---
